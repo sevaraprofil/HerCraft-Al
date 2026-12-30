@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="uz" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HerCraft AI — O‘zbekiston hunarmand ayollari uchun sun’iy intellekt asosidagi global savdo platformasi: AI tarjima, narx tavsiyasi va moliyaviy panel (demo versiya).">
+    <meta name="theme-color" content="#581124">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="HerCraft AI — hunarmand ayollar uchun global raqamli platforma">
+    <meta property="og:description" content="An’anaviy san’atni global bozorga sun’iy intellekt bilan olib chiqing. Demo versiya.">
+    <title>HerCraft AI — Hunarmand ayollar uchun global raqamli platforma (demo versiya)</title>
+    <link rel="icon" type="image/png" href="assets/emblem.png">
+    <link rel="stylesheet" href="assets/tailwind.css">
+    <script src="assets/chart.umd.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        .oriental-pattern {
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#D4AF37 0.8px, transparent 0.8px), radial-gradient(#581124 0.8px, #FDFBF7 0.8px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        .glass-card { background: rgba(255,255,255,0.94); backdrop-filter: blur(14px); border: 1px solid rgba(212,175,55,0.3); }
+        .brand-slant { font-style: italic; letter-spacing: -0.02em; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #FDFBF7; }
+        ::-webkit-scrollbar-thumb { background: #7A1A34; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #581124; }
+        .seg { display:inline-flex; background:#F3ECE1; border:1px solid rgba(212,175,55,.35); border-radius:9999px; padding:3px; }
+        .seg button { padding:6px 14px; border-radius:9999px; font-size:12px; font-weight:700; color:#475569; transition:all .15s; white-space:nowrap; }
+        .seg button[aria-pressed="true"] { background:#581124; color:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+        .tnum { font-variant-numeric: tabular-nums; }
+        .chip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; border:1px solid rgba(212,175,55,.3); background:#fff; color:#475569; cursor:pointer; }
+        .chip[aria-pressed="true"] { background:#581124; color:#fff; border-color:#581124; }
+        th.sortable { cursor:pointer; user-select:none; }
+        th.sortable:hover { color:#581124; }
+        .kpi-delta-up { color:#1f7a5c; } .kpi-delta-down { color:#b4344d; }
+        @media print {
+            header, footer, .no-print, #reg-modal, #custom-modal { display:none !important; }
+            body { background:#fff !important; }
+            .tab-content.hidden { display:none !important; }
+            .glass-card { backdrop-filter:none !important; box-shadow:none !important; break-inside:avoid; }
+        }
+    </style>
+</head>
+<body class="oriental-pattern text-slate-800 font-sans min-h-full flex flex-col selection:bg-ruby selection:text-white">
+
+    <!-- Yuqori navigatsiya -->
+    <header class="sticky top-0 z-50 glass-card shadow-sm border-b border-gold/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logotip -->
+            <div class="flex items-center cursor-pointer" onclick="switchTab('home')" title="HerCraft AI">
+                <img id="logo-h" src="assets/logo.png" alt="HerCraft AI — An’ana, innovatsiya, global bozor" class="h-16 w-auto select-none">
+            </div>
+
+            <!-- Navigatsiya tablari -->
+            <nav class="hidden lg:flex items-center space-x-1 bg-cream-dark/70 p-1.5 rounded-full border border-gold/25">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold transition-all bg-ruby text-white shadow-sm">Bosh sahifa</button>
+                <button onclick="switchTab('marketplace')" id="nav-marketplace" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-ruby hover:bg-cream">Global bozor</button>
+                <button onclick="switchTab('features')" id="nav-features" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-ruby hover:bg-cream">5 ta AI modul</button>
+                <button onclick="switchTab('studio')" id="nav-studio" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-ruby hover:bg-cream">AI Studiya</button>
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-ruby hover:bg-cream flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Moliyaviy panel</span>
+                </button>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <button onclick="openRegistrationModal()" class="hidden sm:inline-flex items-center space-x-2 bg-gradient-to-r from-gold to-gold-dark text-ruby-dark font-extrabold px-5 py-2.5 rounded-xl shadow-lg hover:brightness-105 transition-all transform hover:-translate-y-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                    <span>Ro‘yxatdan o‘tish</span>
+                </button>
+                <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-cream-dark text-ruby" aria-label="Menyu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil menyu -->
+        <div id="mobile-menu" class="hidden lg:hidden glass-card border-b border-gold/20 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchTab('home'); toggleMobileMenu();" class="block w-full text-left px-4 py-2 rounded-lg font-semibold text-ruby">Bosh sahifa</button>
+            <button onclick="switchTab('marketplace'); toggleMobileMenu();" class="block w-full text-left px-4 py-2 rounded-lg font-semibold text-slate-700">Global bozor</button>
+            <button onclick="switchTab('features'); toggleMobileMenu();" class="block w-full text-left px-4 py-2 rounded-lg font-semibold text-slate-700">5 ta AI modul</button>
+            <button onclick="switchTab('studio'); toggleMobileMenu();" class="block w-full text-left px-4 py-2 rounded-lg font-semibold text-slate-700">AI Studiya</button>
+            <button onclick="switchTab('dashboard'); toggleMobileMenu();" class="block w-full text-left px-4 py-2 rounded-lg font-semibold text-slate-700">Moliyaviy panel</button>
+            <button onclick="openRegistrationModal(); toggleMobileMenu();" class="block w-full text-left px-4 py-2 rounded-lg font-semibold text-ruby">Ro‘yxatdan o‘tish</button>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- ================= 1-TAB: BOSH SAHIFA ================= -->
+        <section id="tab-home" class="tab-content space-y-16">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ruby-dark via-ruby to-[#420D1A] text-white p-8 md:p-16 shadow-2xl border border-gold/40">
+                <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-gold/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -top-20 w-80 h-80 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-gold/40 text-gold-light text-xs md:text-sm font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-gold animate-ping"></span>
+                            <span>O‘zbekiston hunarmand ayollari uchun maxsus AI platforma</span>
+                        </div>
+                        <h1 class="text-4xl md:text-6xl font-serif font-bold leading-tight tracking-tight">
+                            An’anaviy san’atni <span class="text-gold-light brand-slant">global bozorga</span> sun’iy intellekt bilan olib chiqing
+                        </h1>
+                        <p class="text-lg text-cream/90 font-light leading-relaxed">
+                            <strong class="brand-slant">HerCraft AI</strong> — har bir hunarmand ayol ro‘yxatdan o‘tishi bilan o‘z shaxsiy AI yordamchisini va global do‘konini ochadigan ilg‘or raqamli ekotizim.
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-4">
+                            <button onclick="switchTab('marketplace')" class="bg-gold hover:bg-gold-light text-ruby-dark font-extrabold px-8 py-4 rounded-xl shadow-lg transition-all flex items-center space-x-2 transform hover:-translate-y-0.5">
+                                <span>Global bozorga kirish</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            </button>
+                            <button onclick="openRegistrationModal()" class="bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold px-8 py-4 rounded-xl transition-all flex items-center space-x-2">
+                                <span>Ro‘yxatdan o‘tish va AI olish</span>
+                            </button>
+                        </div>
+                        <div class="pt-8 border-t border-white/15 flex items-center space-x-6">
+                            <div class="flex -space-x-3 overflow-hidden">
+                                <div class="inline-block h-10 w-10 rounded-full ring-2 ring-gold bg-ruby-light flex items-center justify-center font-bold text-xs text-cream">DU</div>
+                                <div class="inline-block h-10 w-10 rounded-full ring-2 ring-gold bg-gold-dark flex items-center justify-center font-bold text-xs text-ruby-dark">GU</div>
+                                <div class="inline-block h-10 w-10 rounded-full ring-2 ring-gold bg-terracotta flex items-center justify-center font-bold text-xs text-cream">ZK</div>
+                                <div class="inline-block h-10 w-10 rounded-full ring-2 ring-gold bg-ruby flex items-center justify-center font-bold text-xs text-cream">+</div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gold-light">Pilot rejasi: 150 hunarmand ayol</p>
+                                <p class="text-xs text-cream/80">Buxoro, Rishton, Toshkent va Samarqand hunarmandlari uchun</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mahsulot vitrinasi kartasi -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="relative w-full max-w-md glass-card rounded-3xl p-6 text-slate-800 shadow-2xl border-2 border-gold/50 transform hover:scale-[1.01] transition-transform">
+                            <div class="absolute -top-3 -right-3 bg-gold text-ruby-dark px-3.5 py-1 rounded-full text-xs font-bold shadow-md">Demo versiya</div>
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-ruby text-gold flex items-center justify-center font-bold text-2xl shadow">🧶</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 font-serif">Shahrisabz suzanisi</h4>
+                                    <p class="text-xs text-slate-500">Usta: Dilbar Umarova • AI avtopilot</p>
+                                </div>
+                            </div>
+                            <div class="rounded-2xl overflow-hidden mb-4 bg-cream-dark h-52 relative flex items-center justify-center border border-gold/20">
+                                <div class="absolute inset-0 bg-gradient-to-tr from-ruby/25 to-gold/20"></div>
+                                <span class="text-7xl">🧵</span>
+                                <img id="hero-img" alt="Suzani" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">
+                                <span class="absolute bottom-3 left-3 bg-slate-900/85 text-white text-[11px] px-3 py-1 rounded-lg backdrop-blur font-semibold">AI ko‘rish: suzani aniqlandi</span>
+                            </div>
+                            <div class="space-y-2 text-xs text-slate-700 bg-cream p-3.5 rounded-2xl border border-gold/25">
+                                <div class="flex justify-between"><span>Aqlli tarjima (ING/RUS/FRA):</span> <span class="text-emerald-600 font-bold">Faol ✓</span></div>
+                                <div class="flex justify-between"><span>Etsy va Shopify integratsiyasi:</span> <span class="text-ruby font-bold">Demo versiya</span></div>
+                                <div class="flex justify-between"><span>Xalqaro narx tavsiyasi:</span> <span class="text-ruby font-bold" id="hero-price">$315</span></div>
+                            </div>
+                            <button onclick="switchTab('marketplace')" class="w-full mt-4 bg-ruby hover:bg-ruby-dark text-white font-bold py-3.5 rounded-xl shadow transition-all text-sm">
+                                Global bozor vitrinasiga o‘tish
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platforma qanday ishlaydi -->
+            <div class="space-y-8">
+                <div class="text-center max-w-3xl mx-auto space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-widest text-terracotta bg-ruby-soft px-3.5 py-1 rounded-full border border-gold/30">Platforma arxitekturasi</span>
+                    <h2 class="text-3xl md:text-4xl font-serif font-bold text-ruby">Qanday ishlaydi? (Global bozor + AI modullar)</h2>
+                    <p class="text-slate-600">HerCraft AI platformasida har bir ro‘yxatdan o‘tgan hunarmand avtomatik ravishda o‘z do‘koniga ega bo‘ladi va bosqichma-bosqich maxsus AI xizmatlari bilan ta’minlanadi.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-3xl p-8 border border-gold/30 shadow-lg space-y-4 relative overflow-hidden">
+                        <div class="absolute top-4 right-4 text-3xl font-extrabold text-gold/30">01</div>
+                        <div class="w-14 h-14 rounded-2xl bg-ruby text-gold flex items-center justify-center text-2xl font-bold shadow">🏪</div>
+                        <h3 class="text-xl font-bold font-serif text-ruby">1. Global bozor</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Ro‘yxatdan o‘tganingiz zahoti sizga xalqaro xaridorlar uchun tayyor shaxsiy onlayn do‘kon taqdim etiladi. Mahsulotlaringizni jahon bozoriga chiqaring.</p>
+                        <button onclick="switchTab('marketplace')" class="text-ruby font-bold text-xs inline-flex items-center space-x-1 hover:underline pt-2"><span>Global bozorga kirish →</span></button>
+                    </div>
+                    <div class="glass-card rounded-3xl p-8 border border-gold/30 shadow-lg space-y-4 relative overflow-hidden">
+                        <div class="absolute top-4 right-4 text-3xl font-extrabold text-gold/30">02</div>
+                        <div class="w-14 h-14 rounded-2xl bg-gold text-ruby-dark flex items-center justify-center text-2xl font-bold shadow">🤖</div>
+                        <h3 class="text-xl font-bold font-serif text-ruby">2. Shaxsiy AI yordamchi</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Har bir usta uchun maxsus AI yordamchi biriktiriladi. U fotosuratdan mahsulotni tanib, tavsif yozadi va avtomatik ravishda xalqaro tillarga tarjima qiladi.</p>
+                        <button onclick="switchTab('features')" class="text-ruby font-bold text-xs inline-flex items-center space-x-1 hover:underline pt-2"><span>5 ta AI modulni ko‘rish →</span></button>
+                    </div>
+                    <div class="glass-card rounded-3xl p-8 border border-gold/30 shadow-lg space-y-4 relative overflow-hidden">
+                        <div class="absolute top-4 right-4 text-3xl font-extrabold text-gold/30">03</div>
+                        <div class="w-14 h-14 rounded-2xl bg-terracotta text-white flex items-center justify-center text-2xl font-bold shadow">📊</div>
+                        <h3 class="text-xl font-bold font-serif text-ruby">3. Moliyaviy panel va tahlil</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Daromad va xarajatlar, valyuta konvertatsiyasi, kassa qoldig‘i, qoplanish muddati va buyurtmalarni professional darajada kuzatib borish uchun moliyaviy panel.</p>
+                        <button onclick="switchTab('dashboard')" class="text-ruby font-bold text-xs inline-flex items-center space-x-1 hover:underline pt-2"><span>Panelni ochish →</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2-TAB: GLOBAL BOZOR ================= -->
+        <section id="tab-marketplace" class="tab-content hidden space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/90 p-6 rounded-3xl border border-gold/30 shadow-sm">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-terracotta bg-ruby-soft px-3.5 py-1 rounded-full border border-gold/30">1-asosiy yo‘nalish</span>
+                    <h2 class="text-3xl font-serif font-bold text-ruby mt-2">Global bozor — hunarmandlar vitrinasi</h2>
+                    <p class="text-xs text-slate-500 mt-1">Narxlar real savdo e’lonlaridan olingan; rasmlar — Wikimedia Commons’dagi ochiq litsenziyali namunaviy suratlar.</p>
+                </div>
+                <div class="flex items-center flex-wrap gap-3">
+                    <button onclick="openRegistrationModal()" class="bg-ruby text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow hover:bg-ruby-dark transition-all">
+                        + O‘z mahsulotingizni qo‘shish
+                    </button>
+                    <select id="mp-filter" onchange="renderMarketplace()" class="bg-cream border border-gold/30 rounded-xl px-4 py-2 text-sm font-medium text-slate-700 focus:outline-none">
+                        <option value="all">Barcha kategoriyalar</option>
+                        <option value="suzani">Suzani va kashtachilik</option>
+                        <option value="seramika">Kulolchilik va vazalar</option>
+                        <option value="mis">Misgarlik va zargarlik</option>
+                        <option value="ikat">Ikat va ipak matolar</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="mp-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-sm space-y-3">
+                <h3 class="font-serif font-bold text-lg text-ruby">Narx va rasm manbalari</h3>
+                <ul id="mp-sources" class="text-xs text-slate-600 space-y-1.5 list-disc pl-5"></ul>
+                <p class="text-[11px] text-slate-500">Xalqaro narxlar — chakana sotuv e’lonlaridagi narxlar (dollarda). Ichki bozor narxlari — O‘zbekiston bozorlaridagi so‘mdagi narxlar oralig‘i (2024-yil mart). So‘mdagi qiymatlar Markaziy bank kursi bo‘yicha hisoblangan. Narxlar vaqt o‘tishi bilan o‘zgarishi mumkin. Hunarmand ismlari namunaviy (demo) shaxslarga tegishli.</p>
+            </div>
+        </section>
+
+        <!-- ================= 3-TAB: 5 TA AI MODUL ================= -->
+        <section id="tab-features" class="tab-content hidden space-y-12">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-terracotta bg-ruby-soft px-3.5 py-1 rounded-full border border-gold/30">Noyob imkoniyatlar</span>
+                <h2 class="text-3xl md:text-5xl font-serif font-bold text-ruby">Har bir ro‘yxatdan o‘tgan usta uchun 5 ta AI modul</h2>
+                <p class="text-slate-600">HerCraft AI platformasida ro‘yxatdan o‘tgan har bir hunarmand quyidagi maxsus AI vositalari bilan ta’minlanadi.</p>
+            </div>
+
+            <div class="space-y-12">
+                <div class="glass-card rounded-3xl p-8 border border-gold/30 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center shadow-lg">
+                    <div class="space-y-4">
+                        <span class="bg-ruby text-white px-3 py-1 rounded-full text-xs font-bold uppercase">1-modul</span>
+                        <h3 class="text-3xl font-serif font-bold text-ruby">AI orqali mahsulotni tanish</h3>
+                        <p class="text-slate-700 leading-relaxed">Mahsulot rasmini yuklang. AI uning matosini, naqsh turini (suzani, adras, atlas) va ranglar palitrasini aniqlaydi. Xalqaro xaridorlar qidiradigan kalit so‘zlarni avtomatik yaratadi.</p>
+                        <button onclick="switchTab('studio')" class="bg-ruby text-white px-6 py-3 rounded-xl font-bold text-sm shadow hover:bg-ruby-dark transition-all">AI Studiyada sinash</button>
+                    </div>
+                    <div class="bg-cream-dark p-6 rounded-2xl border border-gold/20 flex flex-col items-center justify-center space-y-4">
+                        <div class="text-6xl">👁️</div>
+                        <div class="w-full bg-white p-4 rounded-xl shadow-sm space-y-2 text-xs">
+                            <p class="font-bold text-slate-800">Aniqlangan naqsh: Shahrisabz suzanisi</p>
+                            <p class="text-slate-500">Tavsiya etilgan teglar: #Handmade #UzbekSuzani #BohoDecor</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-8 border border-gold/30 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center shadow-lg">
+                    <div class="order-2 lg:order-1 bg-cream-dark p-6 rounded-2xl border border-gold/20 flex flex-col items-center justify-center space-y-4">
+                        <div class="text-6xl">🌐</div>
+                        <div class="w-full bg-white p-4 rounded-xl shadow-sm space-y-2 text-xs">
+                            <p class="font-bold text-slate-800">Aqlli tarjima: avtopilot yoqilgan</p>
+                            <p class="text-emerald-600">Ingliz, rus, fransuz va arab tillariga tarjima (demo)</p>
+                        </div>
+                    </div>
+                    <div class="order-1 lg:order-2 space-y-4">
+                        <span class="bg-ruby text-white px-3 py-1 rounded-full text-xs font-bold uppercase">2-modul</span>
+                        <h3 class="text-3xl font-serif font-bold text-ruby">Aqlli tarjima</h3>
+                        <p class="text-slate-700 leading-relaxed">O‘zbek tilidagi tavsiflarni ingliz, rus, fransuz va arab tillariga xalqaro marketing qoidalariga mos ravishda tarjima qiladi. Madaniy qadriyatni yo‘qotmagan holda xorijiy xaridor tiliga moslashtiradi.</p>
+                        <button onclick="switchTab('studio')" class="bg-ruby text-white px-6 py-3 rounded-xl font-bold text-sm shadow hover:bg-ruby-dark transition-all">Tarjimonni sinash</button>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-8 border border-gold/30 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center shadow-lg">
+                    <div class="space-y-4">
+                        <span class="bg-ruby text-white px-3 py-1 rounded-full text-xs font-bold uppercase">3-modul</span>
+                        <h3 class="text-3xl font-serif font-bold text-ruby">Bozor tahlili</h3>
+                        <p class="text-slate-700 leading-relaxed">Xalqaro talab, raqobatchilar narxlari va ichki bozor bilan narx farqi bo‘yicha tahlil. Narx siyosati bo‘yicha AI tavsiyalari orqali mahsulotingizni eng maqbul narxda soting.</p>
+                        <button onclick="switchTab('marketplace')" class="bg-ruby text-white px-6 py-3 rounded-xl font-bold text-sm shadow hover:bg-ruby-dark transition-all">Narxlarni ko‘rish</button>
+                    </div>
+                    <div class="bg-cream-dark p-6 rounded-2xl border border-gold/20 flex flex-col items-center justify-center space-y-4">
+                        <div class="text-6xl">📈</div>
+                        <div class="w-full bg-white p-4 rounded-xl shadow-sm space-y-2 text-xs">
+                            <p class="font-bold text-slate-800">Namuna: Rishton seramikasi</p>
+                            <p class="text-slate-500">Xalqaro chakana narx: <span class="font-bold text-slate-800" id="feat-intl">$53</span> · Ichki bozorda katta lagan: 140 000–250 000 so‘m</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass-card rounded-3xl p-8 border border-gold/30 space-y-4 shadow-lg">
+                        <span class="bg-ruby text-white px-3 py-1 rounded-full text-xs font-bold uppercase">4-modul</span>
+                        <h3 class="text-2xl font-serif font-bold text-ruby">Global bozor integratsiyasi</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed">Etsy va Shopify do‘konlaringizni yagona platformadan boshqaring (demo versiyada integratsiya namoyish qilinadi). Buyurtmalar kelib tushishi bilan avtomatik xabarnoma va logistika yechimlari taqdim etiladi.</p>
+                        <button onclick="switchTab('marketplace')" class="text-ruby font-bold text-sm inline-flex items-center space-x-1 hover:underline"><span>Global bozorga o‘tish →</span></button>
+                    </div>
+                    <div class="glass-card rounded-3xl p-8 border border-gold/30 space-y-4 shadow-lg">
+                        <span class="bg-ruby text-white px-3 py-1 rounded-full text-xs font-bold uppercase">5-modul</span>
+                        <h3 class="text-2xl font-serif font-bold text-ruby">Moliyaviy yordamchi va panel</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed">Dollar va yevrodagi tushumlaringizni so‘mga konvertatsiya qilish, moliyaviy tarix va hisobotlarni avtomatik shakllantiruvchi professional yordamchi.</p>
+                        <button onclick="switchTab('dashboard')" class="text-ruby font-bold text-sm inline-flex items-center space-x-1 hover:underline"><span>Panelni ochish →</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4-TAB: AI STUDIYA ================= -->
+        <section id="tab-studio" class="tab-content hidden space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <span class="text-xs font-bold uppercase tracking-widest text-terracotta bg-ruby-soft px-3.5 py-1 rounded-full border border-gold/30">Interaktiv AI laboratoriya</span>
+                <h2 class="text-3xl md:text-4xl font-serif font-bold text-ruby">AI orqali mahsulotni tanish va aqlli studiya</h2>
+                <p class="text-slate-600">Namunaviy hunarmandchilik mahsulotlaridan birini tanlang va AI tahlili hamda tarjimasini sinab ko‘ring.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-lg space-y-4">
+                        <h3 class="font-serif font-bold text-xl text-ruby">1. Mahsulotni tanlang</h3>
+                        <div id="studio-picker" class="grid grid-cols-4 gap-3"></div>
+
+                        <div class="rounded-2xl overflow-hidden h-56 relative bg-gradient-to-tr from-ruby-dark to-ruby flex items-center justify-center border border-gold/30">
+                            <span id="studio-emoji" class="text-7xl">🧶</span>
+                            <img id="studio-img" alt="" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none';document.getElementById('studio-credit').style.display='none'">
+                            <span id="studio-credit" class="absolute bottom-2 right-2 text-[10px] bg-black/55 text-white px-2 py-0.5 rounded"></span>
+                        </div>
+
+                        <div class="pt-2 border-t border-gold/20">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Yoki o‘z rasmingizni yuklang:</label>
+                            <div class="border-2 border-dashed border-gold/60 rounded-2xl p-5 text-center bg-cream hover:bg-cream-dark transition-all cursor-pointer" onclick="alertBox('Rasm yuklash demo versiyada o‘chirilgan. To‘liq versiyada AI yuklangan fotosuratdan mahsulot turini, naqshini va ranglarini aniqlaydi.')">
+                                <svg class="w-8 h-8 text-gold-dark mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <p class="text-xs text-slate-600 font-medium">Faylni shu yerga tashlang yoki <span class="text-ruby font-bold">tanlang</span></p>
+                            </div>
+                        </div>
+
+                        <button onclick="runAiGeneration()" class="w-full bg-gradient-to-r from-ruby to-ruby-dark text-white font-bold py-4 rounded-2xl shadow-lg hover:brightness-105 transition-all flex items-center justify-center space-x-2">
+                            <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <span>AI tahlil va tarjimani ishga tushirish</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-lg space-y-6">
+                        <div class="flex items-center justify-between border-b border-gold/20 pb-4">
+                            <h3 class="font-serif font-bold text-xl text-ruby">2. AI natijalari va global e’lon</h3>
+                            <span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold flex items-center space-x-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                <span>AI faol ✓</span>
+                            </span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 uppercase">AI sarlavha (xalqaro e’lon, inglizcha):</label>
+                                <p id="out-title" class="text-lg font-bold text-slate-900 bg-cream p-3 rounded-xl border border-gold/20"></p>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 uppercase">Tavsiya etilgan teglar:</label>
+                                <div id="out-tags" class="flex flex-wrap gap-2 pt-1"></div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <label class="text-xs font-bold text-slate-500 uppercase">Aqlli tarjima (tilni tanlang):</label>
+                                <div class="flex flex-wrap gap-2" id="lang-bar"></div>
+                            </div>
+                            <div id="out-description" class="text-sm text-slate-700 bg-cream p-4 rounded-xl border border-gold/20 leading-relaxed min-h-[100px]"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-cream p-4 rounded-xl border border-gold/20">
+                                <span class="text-xs text-slate-500 font-medium">AI tavsiya etgan xalqaro narx</span>
+                                <p id="out-price" class="text-2xl font-extrabold text-ruby mt-1"></p>
+                                <p id="out-price-note" class="text-[11px] text-slate-500 mt-1"></p>
+                            </div>
+                            <div class="bg-cream p-4 rounded-xl border border-gold/20">
+                                <span class="text-xs text-slate-500 font-medium">Hunarmandga tushadigan summa (8% komissiyadan keyin)</span>
+                                <p id="out-net" class="text-2xl font-extrabold text-emerald-600 mt-1"></p>
+                                <p id="out-net-note" class="text-[11px] text-slate-500 mt-1"></p>
+                            </div>
+                        </div>
+
+                        <button onclick="alertBox('Demo versiya: mahsulot Etsy va Shopify’ga joylashtirilishi shunday ko‘rinishda bo‘ladi. To‘liq integratsiya keyingi bosqichda rejalashtirilgan.')" class="w-full bg-gradient-to-r from-gold to-gold-dark text-ruby-dark font-extrabold py-3.5 rounded-xl shadow-lg hover:brightness-105 transition-all">
+                            🚀 Global do‘konlarga bir klikda chiqarish (demo)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 5-TAB: MOLIYAVIY PANEL ================= -->
+        <section id="tab-dashboard" class="tab-content hidden space-y-6">
+
+            <!-- Sarlavha va boshqaruv -->
+            <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Moliya</span>
+                        <span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">Demo ma’lumotlar</span>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-serif font-bold text-ruby">Moliyaviy boshqaruv paneli</h2>
+                    <p class="text-xs text-slate-500 max-w-2xl">Raqamlar loyiha modeliga asoslangan reja ko‘rsatkichlari (haqiqiy foydalanuvchi ma’lumotlari emas). Pilot yili — 2027, kichik investitsiya: 25 000 $.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 no-print">
+                    <div class="seg" role="group" aria-label="Davr">
+                        <button id="v-pilot" aria-pressed="true" onclick="setView('pilot')">1-yil · oylar bo‘yicha</button>
+                        <button id="v-five" aria-pressed="false" onclick="setView('five')">5 yillik prognoz</button>
+                    </div>
+                    <div class="seg" role="group" aria-label="Valyuta">
+                        <button id="c-USD" aria-pressed="true" onclick="setCurrency('USD')">$ dollar</button>
+                        <button id="c-UZS" aria-pressed="false" onclick="setCurrency('UZS')">so‘m</button>
+                    </div>
+                    <button onclick="window.print()" class="bg-ruby text-white px-4 py-2 rounded-xl text-xs font-bold shadow hover:bg-ruby-dark transition-all flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Hisobotni PDF qilish</span>
+                    </button>
+                </div>
+            </div>
+
+            <p id="dash-period" class="text-xs text-slate-600 bg-white/80 rounded-lg px-3 py-1.5 inline-block self-start"></p>
+
+            <!-- KPI kartalar -->
+            <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+            <div id="kpi-grid2" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+            <!-- Daromad va xarajat + tarkib -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-3">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <h3 class="font-serif font-bold text-lg text-ruby" id="t-revcost">Daromad va xarajat</h3>
+                            <p class="text-xs text-slate-500" id="s-revcost"></p>
+                        </div>
+                        <div class="flex gap-4 text-xs font-semibold text-slate-600">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#7A1A34"></span>Daromad</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#A8791A"></span>Xarajat</span>
+                        </div>
+                    </div>
+                    <div class="h-72 relative"><canvas id="chRevCost" role="img" aria-label="Daromad va xarajat chiziqli grafigi"></canvas></div>
+                </div>
+
+                <div class="lg:col-span-4 glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-3">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-ruby">Xarajatlar tarkibi</h3>
+                        <p class="text-xs text-slate-500" id="s-cost"></p>
+                    </div>
+                    <div id="costBars" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Sof natija va kassa -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-3">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <h3 class="font-serif font-bold text-lg text-ruby">Sof natija (foyda / zarar)</h3>
+                            <p class="text-xs text-slate-500" id="s-net"></p>
+                        </div>
+                        <div class="flex gap-4 text-xs font-semibold text-slate-600">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#2F7D5B"></span>▲ Foyda</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#C2475F"></span>▼ Zarar</span>
+                        </div>
+                    </div>
+                    <div class="h-64 relative"><canvas id="chNet" role="img" aria-label="Sof natija ustunli grafigi"></canvas></div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-3">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-ruby">Kassa qoldig‘i</h3>
+                        <p class="text-xs text-slate-500" id="s-cash"></p>
+                    </div>
+                    <div class="h-64 relative"><canvas id="chCash" role="img" aria-label="Kassa qoldig‘i chiziqli grafigi"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Daromad manbalari, savdo tarkibi, moliyalashtirish -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-3">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <h3 class="font-serif font-bold text-lg text-ruby">Daromad manbalari</h3>
+                            <p class="text-xs text-slate-500">Komissiya va premium obuna</p>
+                        </div>
+                        <div class="flex gap-3 text-[11px] font-semibold text-slate-600">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#7A1A34"></span>Komissiya</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#C9A24B"></span>Obuna</span>
+                        </div>
+                    </div>
+                    <div class="h-56 relative"><canvas id="chSources" role="img" aria-label="Daromad manbalari ustunli grafigi"></canvas></div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-3">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-ruby">Savdo tarkibi: ichki / eksport</h3>
+                        <p class="text-xs text-slate-500">Savdo hajmidagi ulush, %</p>
+                    </div>
+                    <div class="flex gap-4 text-[11px] font-semibold text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#7A1A34"></span>Ichki bozor</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#C9A24B"></span>Eksport</span>
+                    </div>
+                    <div id="mixBars" class="space-y-3 pt-1"></div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-3">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-ruby">Moliyalashtirish manbalari</h3>
+                        <p class="text-xs text-slate-500" id="s-fund"></p>
+                    </div>
+                    <div id="fundBars" class="space-y-3 pt-1"></div>
+                    <div id="fundNote" class="text-[11px] text-slate-600 bg-cream border border-gold/25 rounded-xl p-3 leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- Stsenariylar -->
+            <div class="glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-4">
+                <div>
+                    <h3 class="font-serif font-bold text-lg text-ruby">Stsenariylar tahlili (sezgirlik)</h3>
+                    <p class="text-xs text-slate-500">Asosiy farazlar o‘zgarganda loyiha moliyaviy natijasi qanday o‘zgaradi</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-700 tnum">
+                        <thead class="bg-cream-dark/60 text-xs uppercase text-slate-600 font-bold border-b border-gold/20">
+                            <tr>
+                                <th class="p-3">Stsenariy</th>
+                                <th class="p-3">Farazlar</th>
+                                <th class="p-3 text-right">Eng katta kassa taqchilligi</th>
+                                <th class="p-3 text-right">5-yil jamlanma natija</th>
+                                <th class="p-3">Qoplanish</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scenarioBody" class="divide-y divide-gold/15 text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Ma'lumotlar jadvali -->
+            <details class="glass-card rounded-3xl p-6 border border-gold/30 shadow-md" id="dataTable">
+                <summary class="cursor-pointer font-serif font-bold text-lg text-ruby">Ma’lumotlar jadvali (grafiklar asosi)</summary>
+                <div class="overflow-x-auto mt-4">
+                    <table class="w-full text-left text-sm text-slate-700 tnum">
+                        <thead id="dtHead" class="bg-cream-dark/60 text-xs uppercase text-slate-600 font-bold border-b border-gold/20"></thead>
+                        <tbody id="dtBody" class="divide-y divide-gold/15 text-xs"></tbody>
+                    </table>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-3" id="dtNote"></p>
+            </details>
+
+            <!-- Hunarmandning moliyaviy yordamchisi -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <div class="xl:col-span-4 glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-4">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-ruby">Moliyaviy yordamchi: to‘lov kalkulyatori</h3>
+                        <p class="text-xs text-slate-500">Xalqaro buyurtma summasini so‘mga aylantiring va hunarmandga tushadigan qismini ko‘ring</p>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2">
+                        <input id="calc-amount" type="number" min="0" step="0.01" value="315" oninput="calcPay()" class="col-span-3 bg-cream border border-gold/40 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-ruby" aria-label="Summa">
+                        <select id="calc-cur" onchange="calcPay()" class="col-span-2 bg-cream border border-gold/40 rounded-xl px-3 py-2.5 text-sm focus:outline-none" aria-label="Valyuta">
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="RUB">RUB</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between bg-cream rounded-xl px-3 py-2 border border-gold/20"><span class="text-slate-600">Jami summa, so‘m</span><strong id="calc-total" class="tnum"></strong></div>
+                        <div class="flex justify-between bg-cream rounded-xl px-3 py-2 border border-gold/20"><span class="text-slate-600">Platforma komissiyasi (8%)</span><strong id="calc-fee" class="tnum text-ruby"></strong></div>
+                        <div class="flex justify-between bg-emerald-50 rounded-xl px-3 py-2 border border-emerald-200"><span class="text-emerald-800 font-semibold">Hunarmandga tushadi</span><strong id="calc-net" class="tnum text-emerald-700"></strong></div>
+                    </div>
+                    <div class="text-[11px] text-slate-600 bg-cream border border-gold/25 rounded-xl p-3 space-y-0.5">
+                        <p class="font-bold text-slate-700">Markaziy bank kursi (<span id="rate-date"></span>)</p>
+                        <p id="rate-list" class="tnum"></p>
+                    </div>
+                </div>
+
+                <div class="xl:col-span-8 glass-card rounded-3xl p-6 border border-gold/30 shadow-md space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <h3 class="font-serif font-bold text-lg text-ruby">So‘nggi xalqaro buyurtmalar va to‘lovlar</h3>
+                            <p class="text-xs text-slate-500">Namunaviy (demo) buyurtmalar; narxlar Global bozordagi real narxlar bilan bir xil</p>
+                        </div>
+                        <input id="tx-search" oninput="renderTx()" type="text" placeholder="Qidirish (mamlakat, hunarmand, mahsulot)..." class="bg-cream border border-gold/30 rounded-xl px-4 py-2 text-sm w-full sm:w-72 focus:outline-none">
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="tx-chips"></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-700 tnum">
+                            <thead class="bg-cream-dark/60 text-xs uppercase text-slate-600 font-bold border-b border-gold/20">
+                                <tr>
+                                    <th class="p-3">ID</th>
+                                    <th class="p-3">Hunarmand</th>
+                                    <th class="p-3">Mahsulot</th>
+                                    <th class="p-3">Xaridor (mamlakat)</th>
+                                    <th class="p-3 text-right sortable" onclick="sortTx()" title="Saralash">Summa ⇅</th>
+                                    <th class="p-3 text-right">Komissiya</th>
+                                    <th class="p-3 text-right">Hunarmandga</th>
+                                    <th class="p-3">Holat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="txBody" class="divide-y divide-gold/15 text-xs"></tbody>
+                            <tfoot id="txFoot" class="border-t-2 border-gold/40 text-xs font-bold text-slate-800"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 px-1" id="dash-assump"></p>
+        </section>
+
+    </main>
+
+    <!-- Ro‘yxatdan o‘tish oynasi -->
+    <div id="reg-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 md:p-8 max-w-lg w-full border-2 border-gold shadow-2xl space-y-6">
+            <div class="flex justify-between items-center border-b border-gold/20 pb-4">
+                <div>
+                    <h3 class="font-serif font-bold text-2xl text-ruby brand-slant">HerCraft AI — ro‘yxatdan o‘tish</h3>
+                    <p class="text-xs text-slate-500">Hunarmand sifatida ro‘yxatdan o‘ting va global bozor hamda 5 ta AI modulni oling! (demo)</p>
+                </div>
+                <button onclick="closeRegistrationModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold" aria-label="Yopish">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Ism va familiyangiz:</label>
+                    <input type="text" id="reg-name" placeholder="Masalan: Dilbar Umarova" class="w-full bg-cream border border-gold/40 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-ruby">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Hudud / shahar:</label>
+                        <select id="reg-region" class="w-full bg-cream border border-gold/40 rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+                            <option>Buxoro viloyati</option>
+                            <option>Farg‘ona (Rishton)</option>
+                            <option>Toshkent shahri</option>
+                            <option>Samarqand viloyati</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Asosiy hunar turi:</label>
+                        <select id="reg-craft" class="w-full bg-cream border border-gold/40 rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+                            <option>Suzani va kashtachilik</option>
+                            <option>Kulolchilik va vaza</option>
+                            <option>Misgarlik va zargarlik</option>
+                            <option>Ikat va ipak to‘quvchilik</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Telefon raqamingiz:</label>
+                    <input type="text" placeholder="+998 90 123-45-67" class="w-full bg-cream border border-gold/40 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-ruby">
+                </div>
+                <div class="bg-ruby-soft p-4 rounded-2xl border border-gold/30 space-y-1">
+                    <p class="text-xs font-bold text-ruby">✨ Bonus: ro‘yxatdan o‘tganingiz zahoti ochiladi:</p>
+                    <p class="text-[11px] text-slate-600">1. Shaxsiy global bozor vitrinasi<br>2. AI orqali mahsulotni tanish va aqlli tarjima</p>
+                </div>
+            </div>
+            <button onclick="completeRegistration()" class="w-full bg-gradient-to-r from-ruby to-ruby-dark text-white font-bold py-3.5 rounded-xl shadow-lg hover:brightness-105 transition-all">
+                A’zo bo‘lish va AI do‘konni ochish 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Xabar oynasi -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 md:p-8 max-w-md w-full border-2 border-gold shadow-2xl text-center space-y-4">
+            <div class="w-16 h-16 rounded-full bg-ruby-soft text-ruby text-3xl flex items-center justify-center mx-auto border border-gold/40">✨</div>
+            <h3 class="font-serif font-bold text-2xl text-ruby brand-slant">HerCraft AI xabarnomasi</h3>
+            <p id="modal-text" class="text-sm text-slate-700 leading-relaxed">Xabar matni...</p>
+            <button onclick="closeModal()" class="w-full bg-ruby text-white font-bold py-3 rounded-xl shadow hover:bg-ruby-dark transition-all">Tushunarli</button>
+        </div>
+    </div>
+
+    <!-- Pastki qism -->
+    <footer class="bg-ruby-dark text-cream mt-20 border-t border-gold/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="space-y-4">
+                <div class="inline-block bg-cream rounded-2xl px-3 py-1 shadow">
+                    <img id="logo-f" alt="HerCraft AI" class="h-14 w-auto">
+                </div>
+                <p class="text-xs text-cream/80 leading-relaxed">Hunarmand ayollarning mahsulotlarini sun’iy intellekt yordamida xalqaro bozorlarga olib chiqadigan yagona raqamli platforma.</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-gold-light mb-3 text-sm uppercase tracking-wider">Asosiy modullar</h4>
+                <ul class="space-y-2 text-xs text-cream/80">
+                    <li><a href="#" onclick="switchTab('marketplace'); return false;" class="hover:text-gold">Global bozor</a></li>
+                    <li><a href="#" onclick="switchTab('features'); return false;" class="hover:text-gold">5 ta AI modul</a></li>
+                    <li><a href="#" onclick="switchTab('studio'); return false;" class="hover:text-gold">AI orqali mahsulotni tanish</a></li>
+                    <li><a href="#" onclick="switchTab('dashboard'); return false;" class="hover:text-gold">Moliyaviy panel</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-gold-light mb-3 text-sm uppercase tracking-wider">Hamkorlik yo‘nalishlari (reja)</h4>
+                <ul class="space-y-2 text-xs text-cream/80">
+                    <li><span>O‘zbekiston hunarmandlar uyushmalari</span></li>
+                    <li><span>Etsy va Shopify integratsiyasi</span></li>
+                    <li><span>Texnoparklar va akseleratorlar</span></li>
+                    <li><span>Telegram-bot (demo versiya)</span></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-gold-light mb-3 text-sm uppercase tracking-wider">Biz bilan bog‘lanish</h4>
+                <p class="text-xs text-cream/80 mb-2">Toshkent sh., Inha universiteti ko‘chasi, 9-uy</p>
+                <p class="text-xs text-cream/80 mb-4">Email: support@hercraft.ai</p>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-gold text-xs">
+                    <span class="cursor-pointer font-bold">Telegram (demo versiya)</span> •
+                    <span class="cursor-pointer font-bold">Instagram</span> •
+                    <span class="cursor-pointer font-bold">LinkedIn</span>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-white/10 text-center text-xs text-cream/60">
+            © 2026 HerCraft AI. Barcha huquqlar himoyalangan. Sharqona naqshlar va sun’iy intellekt uyg‘unligi. Demo versiya.
+        </div>
+    </footer>
+
+    <script>
+    document.getElementById('logo-f').src = document.getElementById('logo-h').src;
+    /* =====================================================================
+       UMUMIY: tablar, oynalar
+       ===================================================================== */
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('bg-ruby', 'text-white', 'shadow-sm');
+            btn.classList.add('text-slate-700');
+        });
+        const activeBtn = document.getElementById('nav-' + tabId);
+        if (activeBtn) { activeBtn.classList.add('bg-ruby', 'text-white', 'shadow-sm'); activeBtn.classList.remove('text-slate-700'); }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tabId === 'dashboard') setTimeout(initDashboard, 120);
+    }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+    function alertBox(text) { document.getElementById('modal-text').innerText = text; document.getElementById('custom-modal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+    function openRegistrationModal() { document.getElementById('reg-modal').classList.remove('hidden'); }
+    function closeRegistrationModal() { document.getElementById('reg-modal').classList.add('hidden'); }
+    function completeRegistration() {
+        const name = document.getElementById('reg-name').value || 'Hurmatli usta';
+        closeRegistrationModal();
+        alertBox(`Tabriklaymiz, ${name}! Siz HerCraft AI platformasidan muvaffaqiyatli ro‘yxatdan o‘tdingiz (demo). Sizga shaxsiy global do‘kon va 5 ta AI modul ochildi!`);
+        switchTab('marketplace');
+    }
+
+    /* =====================================================================
+       FORMATLASH (o‘zbekcha: probel — minglik, vergul — kasr)
+       ===================================================================== */
+    const nf = (n, d = 0) => {
+        const s = Math.abs(n).toFixed(d); let [i, f] = s.split('.');
+        i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return (n < 0 && Number(s) !== 0 ? '−' : '') + i + (f ? ',' + f : '');
+    };
+    const RATES = { USD: 11935.37, EUR: 13432.07, RUB: 145.58 };   // O‘zbekiston Markaziy banki, 2026-yil 5-noyabr
+    const RATE_DATE = '2026-yil 5-noyabr';
+    let CUR = 'USD';
+    function money(v, mode) {              // mode: 'c' — ixcham (ming/mln), 'f' — to‘liq
+        const sg = v < 0 ? '−' : '', a = Math.abs(v);
+        if (CUR === 'USD') {
+            if (mode === 'c' && a >= 1e6) return sg + '$' + nf(a / 1e6, 2) + ' mln';
+            return sg + '$' + nf(a, a < 100 && a % 1 ? 2 : 0);
+        }
+        const u = a * RATES.USD;
+        if (mode === 'c') { if (u >= 1e9) return sg + nf(u / 1e9, 2) + ' mlrd so‘m'; if (u >= 1e6) return sg + nf(u / 1e6, 1) + ' mln so‘m'; }
+        return sg + nf(u, 0) + ' so‘m';
+    }
+    const usdFull = v => '$' + nf(v, v % 1 ? 2 : 0);
+    const uzsOf = usd => Math.round(usd * RATES.USD);
+    const uzsFull = usd => nf(uzsOf(usd), 0) + ' so‘m';
+    const uzsRound = usd => nf(Math.round(usd * RATES.USD / 1000) * 1000, 0) + ' so‘m';
+
+    /* =====================================================================
+       GLOBAL BOZOR — real narxlar va rasmlar
+       ===================================================================== */
+    const IMG = n => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(n) + '?width=900';
+    const FILE = n => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(n);
+    const PRODUCTS = [
+        { id: 'suzani', cat: 'suzani', emoji: '🧶', label: 'Suzani', badge: 'Shahrisabz suzanisi',
+          name: 'Ipak devor panosi (suzani), 56×102 sm', artisan: 'Dilbar Umarova (Buxoro)',
+          desc: 'Qo‘lda kashta tikilgan yangi ipak devor panosi (e’londa: 100% ipak, 22×40 dyuym). Suzanining an’anaviy gulli naqshlari.',
+          usd: 315, srcName: '1stDibs', src: 'https://www.1stdibs.com/furniture/wall-decorations/decorative-art/22x40-all-silk-brand-new-wall-hanging-handmade-wall-art-embroidered-tapestry/id-f_43146432',
+          intlNote: '22×40 dyuymli yangi ipak suzani, 1stDibs e’loni', dom: null,
+          photo: 'Shakhrisyabz_Suzani.jpg', credit: 'Foto: noma’lum usta / auksion uyi, jamoat mulki', grad: 'from-ruby-dark to-ruby' },
+        { id: 'suzani2', cat: 'suzani', emoji: '🧵', label: 'To‘qima', badge: 'Buxoro suzanisi',
+          name: 'Qo‘lda kashta tikilgan suzani to‘qimasi', artisan: 'Malika Rahimova (Buxoro)',
+          desc: 'Qo‘lda kashta tikilgan suzani to‘qimasi: devor panosi, dasturxon yoki ko‘rpacha sifatida ishlatiladi.',
+          usd: 152.76, srcName: 'eBay', src: 'https://ebay.com/itm/304498384712',
+          intlNote: 'eBay e’loni, 152,76 $', dom: { txt: '430 000 – 1 250 000 so‘m', note: 'paxta ko‘rpacha' },
+          photo: 'Suzani,_Bukhara_pre-1850.jpg', credit: 'Foto: 1850-yilgacha tikilgan Buxoro suzanisi, jamoat mulki', grad: 'from-terracotta to-ruby-dark' },
+        { id: 'ceramic', cat: 'seramika', emoji: '🏺', label: 'Vaza', badge: 'Rishton kulolchiligi',
+          name: 'Rishton sirli seramika vazasi', artisan: 'Gulchehra Usmanova (Rishton)',
+          desc: 'Qo‘lda yasalgan va qo‘lda bo‘yalgan sirli seramika vaza, an’anaviy naqshlar bilan.',
+          usd: 53, srcName: 'GlobeIn', src: 'https://shop.globein.com/products/uzbek-glazed-ceramic-vase-with-hand-painted-motifs-uzbek-splendor-436614',
+          intlNote: 'GlobeIn do‘koni, 53 $', dom: { txt: '140 000 – 250 000 so‘m', note: 'katta lagan' },
+          photo: 'Rishton_Ceramics_ac_(1).jpg', credit: 'Foto: Asturio Cantabrio, Wikimedia Commons', grad: 'from-ruby to-amber-700' },
+        { id: 'ceramic2', cat: 'seramika', emoji: '🫖', label: 'Seramika', badge: 'Rishton kulolchiligi',
+          name: 'Zamonaviy Rishton seramika vazasi', artisan: 'Nodira Yusupova (Rishton)',
+          desc: 'Zamonaviy shakldagi, qo‘lda bo‘yalgan sirli seramika vaza.',
+          usd: 64, srcName: 'GlobeIn', src: 'https://shop.globein.com/products/modern-uzbek-glazed-ceramic-vase-with-hand-painted-motifs-uzbek-modern-436624',
+          intlNote: 'GlobeIn do‘koni, 64 $', dom: { txt: '140 000 – 250 000 so‘m', note: 'katta lagan' },
+          photo: 'Rishton-Keramik.JPG', credit: 'Foto: Man77, Wikimedia Commons', grad: 'from-ruby-dark to-terracotta' },
+        { id: 'ikat', cat: 'ikat', emoji: '🧣', label: 'Ikat sharf', badge: 'Marg‘ilon ikati',
+          name: 'Qo‘lda to‘qilgan ipak ikat sharf', artisan: 'Shahnoza Ergasheva (Marg‘ilon)',
+          desc: 'Qo‘lda to‘qilgan, popukli ipak ikat sharf. Ikat (abr) naqshi to‘qishdan oldin iplarni bo‘yash orqali hosil qilinadi.',
+          usd: 65, srcName: 'GlobeIn', src: 'https://shop.globein.com/products/hand-woven-fringed-silk-ikat-scarf-in-white-berry-and-blue-uzbek-beauty-444423',
+          intlNote: 'GlobeIn do‘koni, 65 $', dom: { txt: '85 000 – 125 000 so‘m', note: 'ipak sharf' },
+          photo: 'Ikat_2006.10.jpg', credit: 'Foto: Smithsonian Freer|Sackler, jamoat mulki', grad: 'from-ruby to-ruby-dark' },
+        { id: 'copper', cat: 'mis', emoji: '🪙', label: 'Mis lagan', badge: 'Misgarlik',
+          name: 'Qo‘lda o‘yilgan guldor mis lagan', artisan: 'Zaynab Karimova (Toshkent)',
+          desc: 'Qo‘lda o‘yib naqsh solingan (chekanka) mis lagan. Devorga osish yoki dasturxonga qo‘yish uchun.',
+          usd: 100, srcName: 'Eat Sleep Breathe Travel', src: 'https://eatsleepbreathetravel.com/uzbekistan-souvenirs-what-to-buy-where-to-buy-and-haggling-tips/',
+          intlNote: 'kichik lagan uchun so‘ralgan narx, 100 $', dom: { txt: '650 000 – 2 000 000 so‘m', note: 'katta mis lagan' },
+          photo: 'Messingarbeiten_in_Usbekistan.jpg', credit: 'Foto: Wikimedia Commons', grad: 'from-ruby to-amber-700' }
+    ];
+    const SOURCES = [
+        ['Xalqaro narxlar — 1stDibs: 22×40 dyuymli yangi ipak suzani', 'https://www.1stdibs.com/furniture/wall-decorations/decorative-art/22x40-all-silk-brand-new-wall-hanging-handmade-wall-art-embroidered-tapestry/id-f_43146432'],
+        ['Xalqaro narxlar — eBay: qo‘lda kashta tikilgan suzani', 'https://ebay.com/itm/304498384712'],
+        ['Xalqaro narxlar — GlobeIn: Rishton sirli vazasi', 'https://shop.globein.com/products/uzbek-glazed-ceramic-vase-with-hand-painted-motifs-uzbek-splendor-436614'],
+        ['Xalqaro narxlar — GlobeIn: zamonaviy Rishton vazasi', 'https://shop.globein.com/products/modern-uzbek-glazed-ceramic-vase-with-hand-painted-motifs-uzbek-modern-436624'],
+        ['Xalqaro narxlar — GlobeIn: ipak ikat sharf', 'https://shop.globein.com/products/hand-woven-fringed-silk-ikat-scarf-in-white-berry-and-blue-uzbek-beauty-444423'],
+        ['Mis lagan narxi — Eat Sleep Breathe Travel (O‘zbekiston sayohat maqolasi)', 'https://eatsleepbreathetravel.com/uzbekistan-souvenirs-what-to-buy-where-to-buy-and-haggling-tips/'],
+        ['Ichki bozor narxlari (so‘mda, 2024-yil mart) — Eva Darling', 'https://www.eva-darling.com/shopping-in-uzbekistan/'],
+        ['Valyuta kursi — O‘zbekiston Markaziy banki, 2026-yil 5-noyabr (Daryo)', 'https://daryo.uz/2026/11/04/ozbekistonda-dollar-kursi-kotarildi-5/']
+    ];
+
+    function renderMarketplace() {
+        const f = document.getElementById('mp-filter').value;
+        const list = PRODUCTS.filter(p => f === 'all' || p.cat === f);
+        document.getElementById('mp-grid').innerHTML = list.map(p => `
+            <div class="glass-card rounded-3xl overflow-hidden shadow-lg border border-gold/30 flex flex-col">
+                <div class="h-64 bg-gradient-to-tr ${p.grad} relative flex items-center justify-center">
+                    <span class="text-7xl">${p.emoji}</span>
+                    <img src="${IMG(p.photo)}" alt="${p.name}" loading="lazy" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover" onerror="this.parentElement.querySelector('a').remove();this.remove()">
+                    <span class="absolute top-3 left-3 bg-gold text-ruby-dark text-xs font-bold px-3 py-1 rounded-full shadow">${p.badge}</span>
+                    <a href="${FILE(p.photo)}" target="_blank" rel="noopener" class="absolute bottom-2 right-2 text-[10px] bg-black/60 text-white px-2 py-0.5 rounded hover:bg-black/80">${p.credit}</a>
+                </div>
+                <div class="p-6 space-y-3 flex-1 flex flex-col">
+                    <div class="flex justify-between items-start gap-3">
+                        <div>
+                            <h4 class="font-serif font-bold text-lg text-ruby leading-snug">${p.name}</h4>
+                            <p class="text-xs text-slate-500">Hunarmand: ${p.artisan}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="block text-xl font-extrabold text-ruby tnum">${usdFull(p.usd)}</span>
+                            <span class="block text-[11px] text-slate-500 tnum">≈ ${uzsRound(p.usd)}</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 line-clamp-3">${p.desc}</p>
+                    <div class="text-[11px] bg-cream rounded-xl border border-gold/25 p-3 space-y-1 text-slate-600">
+                        <p><span class="font-bold text-slate-700">Xalqaro narx:</span> ${p.intlNote} — <a class="text-ruby font-semibold underline" href="${p.src}" target="_blank" rel="noopener">${p.srcName}</a></p>
+                        <p><span class="font-bold text-slate-700">Ichki bozor:</span> ${p.dom ? p.dom.txt + ' (' + p.dom.note + ')' : 'taqqoslash uchun ma’lumot yo‘q'}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gold/20 mt-auto">
+                        <span class="text-[11px] text-emerald-600 font-bold">AI modullar ochilgan ✓</span>
+                        <button onclick="alertBox('Buyurtma qabul qilindi (demo)! Xaridor bilan xalqaro chat ochildi.')" class="bg-ruby text-white px-4 py-2 rounded-xl text-xs font-bold shadow hover:bg-ruby-dark transition-all">Sotib olish</button>
+                    </div>
+                </div>
+            </div>`).join('') || '<p class="text-sm text-slate-500">Bu kategoriyada mahsulot yo‘q.</p>';
+    }
+    document.getElementById('mp-sources').innerHTML = SOURCES.map(s => `<li><a class="text-ruby font-semibold underline" href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')
+        + `<li>Rasmlar — <a class="text-ruby font-semibold underline" href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (har bir rasm ustidagi yozuv fayl sahifasiga olib boradi; litsenziya o‘sha sahifada ko‘rsatilgan). Suratlar mahsulot turini ko‘rsatuvchi namunalar.</li>`;
+    renderMarketplace();
+    document.getElementById('hero-img').src = IMG(PRODUCTS[0].photo);
+    document.getElementById('hero-price').textContent = usdFull(PRODUCTS[0].usd);
+    document.getElementById('feat-intl').textContent = usdFull(53);
+
+    /* =====================================================================
+       AI STUDIYA
+       ===================================================================== */
+    const STUDIO = {
+        suzani: {
+            title: 'Handmade Shakhrisabz Suzani Silk Embroidery — Uzbek Wall Hanging',
+            tags: ['#UzbekSuzani', '#BohoHomeDecor', '#HandmadeLuxury', '#SilkEmbroidery', '#TraditionalArt'],
+            uz: 'Shahrisabz an’anasida qo‘lda tikilgan ipak kashtali devor panosi. Anor va gul naqshlari mo‘l-ko‘lchilik va farovonlik timsoli.',
+            en: 'Hand-embroidered silk wall hanging in the Shakhrisabz tradition. Pomegranate and floral motifs symbolise abundance and prosperity.',
+            ru: 'Настенное панно ручной работы с шёлковой вышивкой в традициях Шахрисабза. Гранаты и цветы символизируют изобилие и благополучие.',
+            fr: 'Panneau mural brodé à la main en soie, dans la tradition de Chakhrisabz. Les motifs de grenades et de fleurs symbolisent l’abondance et la prospérité.' },
+        ceramic: {
+            title: 'Rishtan Hand-Painted Ceramic Vase — Blue Ishkor Glaze, Made in Uzbekistan',
+            tags: ['#RishtanCeramics', '#BluePottery', '#UzbekArtisan', '#HomeDecor', '#CeramicVase'],
+            uz: 'Rishton an’analarida qo‘lda yasalgan va qo‘lda bo‘yalgan sirli seramika vaza. Ishqor (o‘simlik kuli) sirining moviy-zumrad tusi bilan mashhur.',
+            en: 'Hand-thrown, hand-painted glazed ceramic vase in the Rishtan tradition, known for its blue-turquoise ishkor (plant-ash) glaze.',
+            ru: 'Керамическая ваза ручной работы с ручной росписью в риштанской традиции, известная сине-бирюзовой глазурью ишкор (на основе золы растений).',
+            fr: 'Vase en céramique émaillée, tourné et peint à la main dans la tradition de Rishtan, reconnaissable à sa glaçure ishkor (cendre de plantes) bleu-turquoise.' },
+        copper: {
+            title: 'Hand-Chased Copper Tray from Bukhara — Engraved Uzbek Wall Decor',
+            tags: ['#CopperCraft', '#MetalEngraving', '#OrientalDecor', '#BukharaCraft', '#HandmadeTray'],
+            uz: 'Buxoro an’anasidagi qo‘lda o‘yib naqsh solingan (chekanka) mis lagan. Devorga osib qo‘yish yoki dasturxonga qo‘yish uchun.',
+            en: 'Hand-engraved (chased) copper tray in the Bukhara tradition, made to hang on a wall or to serve.',
+            ru: 'Медный поднос с ручной чеканкой в бухарской традиции — для украшения стены или сервировки.',
+            fr: 'Plateau en cuivre gravé (ciselé) à la main dans la tradition de Boukhara, à accrocher au mur ou à utiliser pour servir.' },
+        ikat: {
+            title: 'Handwoven Margilan Silk Ikat Scarf — Traditional Uzbek Abr Pattern',
+            tags: ['#UzbekIkat', '#SilkScarf', '#MargilanSilk', '#SilkRoad', '#HandwovenFashion'],
+            uz: 'Qo‘lda to‘qilgan ikat (abr) naqshli ipak sharf. Iplar to‘qishdan oldin bo‘yaladi, shuning uchun har bir mato noyob.',
+            en: 'Hand-woven silk scarf with ikat (abr) patterns. Threads are resist-dyed before weaving, so every piece is unique.',
+            ru: 'Шёлковый шарф ручной работы с узором икат (абр). Нити окрашивают до ткачества, поэтому каждое изделие неповторимо.',
+            fr: 'Foulard en soie tissé à la main aux motifs ikat (abr). Les fils sont teints avant le tissage : chaque pièce est unique.' }
+    };
+    const STUDIO_MAP = { suzani: 'suzani', ceramic: 'ceramic', copper: 'copper', ikat: 'ikat' };
+    const LANGS = [['uz', 'O‘zbekcha (asl)'], ['en', 'Inglizcha'], ['ru', 'Ruscha'], ['fr', 'Fransuzcha']];
+    let curProduct = 'suzani', curLang = 'en';
+
+    function buildStudioControls() {
+        document.getElementById('studio-picker').innerHTML = Object.keys(STUDIO_MAP).map(k => {
+            const p = PRODUCTS.find(x => x.id === k);
+            return `<button onclick="selectProduct('${k}')" id="btn-${k}" class="p-2 rounded-2xl border-2 flex flex-col items-center space-y-1 transition-all ${k === curProduct ? 'border-ruby bg-ruby-soft' : 'border-gold/40 bg-cream hover:border-ruby'}">
+                <span class="text-2xl">${p.emoji}</span><span class="text-[11px] font-bold ${k === curProduct ? 'text-ruby' : 'text-slate-700'}">${p.label}</span></button>`;
+        }).join('');
+        document.getElementById('lang-bar').innerHTML = LANGS.map(l =>
+            `<button onclick="setLang('${l[0]}')" class="px-3 py-1 rounded-lg text-xs font-bold transition-all ${l[0] === curLang ? 'bg-ruby text-white' : 'bg-cream text-slate-700 hover:bg-cream-dark'}">${l[1]}</button>`).join('');
+    }
+    function selectProduct(k) { curProduct = k; updateStudio(); }
+    function setLang(l) { curLang = l; updateStudio(); }
+    function updateStudio() {
+        buildStudioControls();
+        const d = STUDIO[curProduct], p = PRODUCTS.find(x => x.id === curProduct);
+        document.getElementById('out-title').innerText = d.title;
+        document.getElementById('out-tags').innerHTML = d.tags.map(t => `<span class="bg-ruby-soft text-ruby text-xs px-3 py-1 rounded-full font-semibold border border-ruby/20">${t}</span>`).join('');
+        document.getElementById('out-description').innerText = d[curLang];
+        const net = p.usd * 0.92;
+        document.getElementById('out-price').innerHTML = `${usdFull(p.usd)} <span class="text-xs font-normal text-slate-500">(${uzsRound(p.usd)})</span>`;
+        document.getElementById('out-price-note').innerHTML = `Manba: <a class="underline text-ruby" href="${p.src}" target="_blank" rel="noopener">${p.srcName}</a>`;
+        document.getElementById('out-net').innerHTML = `${usdFull(Math.round(net * 100) / 100)} <span class="text-xs font-normal text-slate-500">(${uzsRound(net)})</span>`;
+        document.getElementById('out-net-note').innerText = p.dom ? `Ichki bozor narxi: ${p.dom.txt} (${p.dom.note})` : 'Ichki bozor narxi bilan taqqoslash ma’lumoti yo‘q';
+        document.getElementById('studio-emoji').innerText = p.emoji;
+        const im = document.getElementById('studio-img'); im.style.display = ''; im.src = IMG(p.photo); im.alt = p.name;
+        const cr = document.getElementById('studio-credit'); cr.innerText = p.credit; cr.style.display = '';
+    }
+    function runAiGeneration() { alertBox('AI tahlil yakunlandi (demo): mahsulot turi aniqlandi, sarlavha, teglar va barcha tillarga tarjima yangilandi.'); }
+    updateStudio();
+
+    /* =====================================================================
+       MOLIYAVIY PANEL — model: 5-slayd (reja), barcha qiymatlar dollarda
+       ===================================================================== */
+    const M = {"artisans": [150, 450, 1000, 1600, 2200], "gmv": [54000.0, 270000.0, 783000.0, 1482000.0, 2280000.0], "revComm": [2592.0, 12960.0, 37584.0, 71136.0, 109440.0], "revSub": [1687.5, 6750.0, 16312.5, 29250.0, 42750.0], "cost": [17099.5, 29807.8, 55724.17, 76846.0, 95722.0], "parts": {"coord": [2772.0, 6652.8, 13860.0, 22176.0, 30492.0], "dev": [7700.0, 9900.0, 13200.0, 16500.0, 19800.0], "tech": [880.0, 1980.0, 3960.0, 5500.0, 7150.0], "lead": [0.0, 0.0, 3960.0, 7920.0, 10560.0], "mkt": [1320.0, 2750.0, 5500.0, 7700.0, 9900.0], "legal": [660.0, 990.0, 1650.0, 1980.0, 2420.0], "onboard": [3437.5, 6875.0, 12604.17, 13750.0, 13750.0], "train": [330.0, 660.0, 990.0, 1320.0, 1650.0]}, "exportShare": [10, 25, 40, 45, 50]};
+    const FUND = 25000;
+    const YEAR_LBL = [['1-yil', '2027'], ['2-yil', '2028'], ['3-yil', '2029'], ['4-yil', '2030'], ['5-yil', '2031']];
+    const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
+    const PART_LBL = { dev: 'Dasturchi (platforma)', onboard: 'Hunarmonlarni jalb qilish', coord: 'Hududiy koordinatorlar', mkt: 'Marketing', tech: 'Texnologiya (server, AI)', legal: 'Huquqiy va hisobot', train: 'O‘qitish', lead: 'Loyiha rahbari rag‘bati' };
+    const SCEN = [
+        ['Asosiy reja', 'Oyiga 2 buyurtma, komissiya 8%', 24745, 55263, 'good', '5-yilning boshida (2031)'],
+        ['Komissiya 10%', 'Boshqa farazlar o‘zgarmagan', 19030, 113691, 'good', '4-yil davomida (2030)'],
+        ['Sekin o‘sish', '100 / 300 / 700 hunarmand', 45358, -32367, 'bad', '5 yilda qoplanmaydi'],
+        ['Konservativ', 'Savdoning 40% i platforma orqali, obuna 20%', 60629, -54891, 'bad', '5 yilda qoplanmaydi'],
+        ['Oyiga 1 buyurtma', 'Hunarmand faolligi ikki baravar past', 63341, -61593, 'bad', '5 yilda qoplanmaydi']
+    ];
+    const TX = [
+        { id: '#HC-1008', who: 'Dilbar Umarova', pid: 'suzani', cn: '🇺🇸 AQSH (Nyu-York)', st: 'Yuborildi' },
+        { id: '#HC-1007', who: 'Gulchehra Usmanova', pid: 'ceramic', cn: '🇬🇧 Buyuk Britaniya (London)', st: 'Qadoqlanmoqda' },
+        { id: '#HC-1006', who: 'Zaynab Karimova', pid: 'copper', cn: '🇯🇵 Yaponiya (Tokio)', st: 'Yetkazildi' },
+        { id: '#HC-1005', who: 'Shahnoza Ergasheva', pid: 'ikat', cn: '🇩🇪 Germaniya (Berlin)', st: 'Yetkazildi' },
+        { id: '#HC-1004', who: 'Malika Rahimova', pid: 'suzani2', cn: '🇫🇷 Fransiya (Parij)', st: 'To‘lov kutilmoqda' },
+        { id: '#HC-1003', who: 'Nodira Yusupova', pid: 'ceramic2', cn: '🇦🇪 BAA (Dubay)', st: 'Yuborildi' },
+        { id: '#HC-1002', who: 'Shahnoza Ergasheva', pid: 'ikat', cn: '🇨🇦 Kanada (Toronto)', st: 'Qadoqlanmoqda' },
+        { id: '#HC-1001', who: 'Gulchehra Usmanova', pid: 'ceramic', cn: '🇰🇷 Janubiy Koreya (Seul)', st: 'Yetkazildi' }
+    ];
+    const ST_CLASS = { 'Yuborildi': 'bg-sky-100 text-sky-800', 'Qadoqlanmoqda': 'bg-amber-100 text-amber-800', 'Yetkazildi': 'bg-emerald-100 text-emerald-800', 'To‘lov kutilmoqda': 'bg-rose-100 text-rose-800' };
+
+    let VIEW = 'pilot', dashReady = false;
+    const charts = {};
+
+    /* --- hisob-kitob: bir yillik (oylik) va 5 yillik qatorlar --- */
+    function seriesFor(view) {
+        const rows = [];
+        if (view === 'pilot') {
+            const aM = 900;                                     // 1-yildagi hunarmand-oylar yig‘indisi (chiziqli o‘sish, 150 gacha)
+            const perComm = M.revComm[0] / aM, perSub = M.revSub[0] / aM, perGmv = M.gmv[0] / aM;
+            let cum = 0;
+            for (let i = 1; i <= 12; i++) {
+                const end = 150 * i / 12, prev = 150 * (i - 1) / 12, avg = (end + prev) / 2;
+                const comm = avg * perComm, sub = avg * perSub, rev = comm + sub, cost = M.cost[0] / 12;
+                cum += rev - cost;
+                rows.push({ lbl: MONTHS[i - 1], art: Math.round(end), gmv: avg * perGmv, comm, sub, rev, cost, net: rev - cost, cum, cash: FUND + cum, exp: M.exportShare[0] });
+            }
+        } else {
+            let cum = 0;
+            for (let i = 0; i < 5; i++) {
+                const rev = M.revComm[i] + M.revSub[i];
+                cum += rev - M.cost[i];
+                rows.push({ lbl: YEAR_LBL[i], art: M.artisans[i], gmv: M.gmv[i], comm: M.revComm[i], sub: M.revSub[i], rev, cost: M.cost[i], net: rev - M.cost[i], cum, cash: FUND + cum, exp: M.exportShare[i], roi: (rev - M.cost[i]) / M.cost[i] });
+            }
+        }
+        return rows;
+    }
+    const sum = (a, k) => a.reduce((s, r) => s + r[k], 0);
+
+    /* --- KPI kartalar --- */
+    function spark(vals, color) {
+        const w = 200, h = 28, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+        const pts = vals.map((v, i) => `${(4 + i / (vals.length - 1) * (w - 8)).toFixed(1)},${(h - 3 - (v - mn) / rg * (h - 6)).toFixed(1)}`);
+        return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><circle cx="${pts[pts.length - 1].split(',')[0]}" cy="${pts[pts.length - 1].split(',')[1]}" r="3" fill="${color}" stroke="#fff" stroke-width="1.5"/></svg>`;
+    }
+    function kpiCard(k) {
+        return `<div class="glass-card rounded-2xl p-5 border border-gold/30 shadow-md flex flex-col gap-2">
+            <div class="flex justify-between items-start gap-2"><span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">${k.label}</span>${k.tag ? `<span class="${k.tagCls} text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">${k.tag}</span>` : ''}</div>
+            <p class="text-2xl font-serif font-extrabold ${k.cls || 'text-ruby'} tnum leading-tight whitespace-nowrap">${k.value}</p>
+            ${k.spark ? spark(k.spark, k.sparkColor || '#7A1A34') : ''}
+            <p class="text-[11px] text-slate-500 leading-snug">${k.sub}</p></div>`;
+    }
+    function renderKpis(rows) {
+        const rev = sum(rows, 'rev'), cost = sum(rows, 'cost'), net = rev - cost, gmv = sum(rows, 'gmv');
+        const last = rows[rows.length - 1], minCash = Math.min(...rows.map(r => r.cash));
+        const minRow = rows.find(r => r.cash === minCash);
+        const lbl = r => Array.isArray(r.lbl) ? `${r.lbl[0]} oxiri` : `${r.lbl} oxiri`;
+        const roiTot = net / cost;
+        const k1 = [
+            { label: 'Savdo hajmi (GMV)', value: money(gmv, 'c'), sub: VIEW === 'pilot' ? 'Platforma orqali o‘tgan jami savdo, 1-yil' : 'Platforma orqali o‘tgan jami savdo, 5 yil', spark: rows.map(r => r.gmv) },
+            { label: 'Platforma daromadi', value: money(rev, 'c'), sub: `Komissiya ${money(sum(rows, 'comm'), 'c')} + obuna ${money(sum(rows, 'sub'), 'c')}`, spark: rows.map(r => r.rev) },
+            { label: 'Xarajatlar', value: money(cost, 'c'), sub: VIEW === 'pilot' ? `O‘rtacha oyiga ${money(cost / 12, 'c')} (10% zaxira bilan)` : '10% zaxira bilan, barcha yillar', spark: rows.map(r => r.cost), sparkColor: '#A8791A' },
+            { label: 'Sof natija', value: (net > 0 ? '+' : '') + money(net, 'c'), cls: net >= 0 ? 'text-emerald-700' : 'text-terracotta', tag: net >= 0 ? '▲ foyda' : '▼ zarar', tagCls: net >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800', sub: `Daromad − xarajat · ROI ${roiTot >= 0 ? '+' : ''}${nf(roiTot * 100, 0)}%`, spark: rows.map(r => r.cum), sparkColor: net >= 0 ? '#2F7D5B' : '#C2475F' }
+        ];
+        const payback = VIEW === 'pilot' ? 'Pilotda qoplanish kutilmaydi' : '5-yilning boshida (2031)';
+        const k2 = VIEW === 'pilot' ? [
+            { label: 'Kassa qoldig‘i (yil oxirida)', value: money(last.cash, 'c'), sub: `${money(FUND, 'c')} boshlang‘ich mablag‘dan`, spark: [FUND, ...rows.map(r => r.cash)] },
+            { label: 'Faol hunarmandlar', value: nf(last.art), sub: 'Yil oxiriga rejalashtirilgan (1 hudud)', spark: rows.map(r => r.art) },
+            { label: 'Daromad / xarajat', value: nf(rev / cost * 100, 0) + '%', sub: 'Pilot yilida xarajatning qaysi qismi qoplanadi', cls: 'text-terracotta' },
+            { label: 'Hunarmand oylik savdosi', value: CUR === 'USD' ? '$' + nf(M.gmv[2] / ((M.artisans[1] + M.artisans[2]) / 2) / 12, 0) : nf(M.gmv[2] / ((M.artisans[1] + M.artisans[2]) / 2) / 12 * RATES.USD / 1e6, 2) + ' mln so‘m', sub: '3-yilda o‘rtacha, bitta hunarmandga (oyiga)', cls: 'text-emerald-700' }
+        ] : [
+            { label: 'Eng past kassa', value: money(minCash, 'c'), cls: 'text-terracotta', tag: 'xavf', tagCls: 'bg-amber-100 text-amber-800', sub: `${lbl(minRow)}: ${money(FUND, 'c')} mablag‘ deyarli tugaydi`, spark: [FUND, ...rows.map(r => r.cash)], sparkColor: '#C2475F' },
+            { label: 'Qoplanish muddati', value: '4 yil', sub: payback, spark: rows.map(r => r.cum) },
+            { label: 'Faol hunarmandlar (5-yil)', value: nf(last.art), sub: '150 → 450 → 1 000 → 1 600 → 2 200', spark: rows.map(r => r.art) },
+            { label: 'Eksport ulushi (5-yil)', value: last.exp + '%', sub: 'Savdo hajmida: 1-yilda 10% dan o‘sadi', spark: rows.map(r => r.exp), cls: 'text-ruby' }
+        ];
+        document.getElementById('kpi-grid').innerHTML = k1.map(kpiCard).join('');
+        document.getElementById('kpi-grid2').innerHTML = k2.map(kpiCard).join('');
+    }
+
+    /* --- HTML ustunlar: xarajat tarkibi, savdo tarkibi, moliyalashtirish --- */
+    function bar(label, pct, valTxt, color, extra) {
+        return `<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-700">${label}</span><span class="tnum text-slate-600">${valTxt}</span></div>
+            <div class="h-2.5 rounded-full bg-cream-dark overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(pct, 0.6).toFixed(1)}%;background:${color}"></div></div>${extra || ''}</div>`;
+    }
+    function renderBars(rows) {
+        const idx = VIEW === 'pilot' ? [0] : [0, 1, 2, 3, 4];
+        const parts = Object.keys(PART_LBL).map(k => ({ k, v: idx.reduce((s, i) => s + M.parts[k][i], 0) })).filter(p => p.v > 0).sort((a, b) => b.v - a.v);
+        const total = parts.reduce((s, p) => s + p.v, 0);
+        document.getElementById('costBars').innerHTML = parts.map(p => bar(PART_LBL[p.k], p.v / total * 100, `${money(p.v, 'c')} · ${nf(p.v / total * 100, 0)}%`, '#7A1A34')).join('');
+        document.getElementById('s-cost').textContent = VIEW === 'pilot' ? `1-yil, jami ${money(total, 'c')}` : `5 yil, jami ${money(total, 'c')}`;
+
+        document.getElementById('mixBars').innerHTML = rows.length === 12
+            ? `<div class="h-6 rounded-lg overflow-hidden flex text-[11px] font-bold text-white"><div style="width:${100 - rows[0].exp}%;background:#7A1A34" class="flex items-center justify-center">${100 - rows[0].exp}%</div><div style="width:${rows[0].exp}%;background:#C9A24B;color:#3b2a10" class="flex items-center justify-center">${rows[0].exp}%</div></div>
+               <p class="text-[11px] text-slate-500">1-yilda asosan ichki bozor: o‘rtacha chek 25 $ (ichki) va 75 $ (eksport).</p>`
+            : rows.map(r => `<div class="flex items-center gap-3"><span class="text-xs font-semibold text-slate-600 w-12">${r.lbl[0]}</span><div class="h-5 flex-1 rounded-md overflow-hidden flex text-[10px] font-bold text-white"><div style="width:${100 - r.exp}%;background:#7A1A34" class="flex items-center justify-center">${100 - r.exp}%</div><div style="width:${r.exp}%;background:#C9A24B;color:#3b2a10" class="flex items-center justify-center">${r.exp}%</div></div></div>`).join('');
+
+        const src = [['Grant', 10000, 40], ['Akselerator / angel investor', 10000, 40], ['Muallif va hamkorlar', 5000, 20]];
+        document.getElementById('s-fund').textContent = `Jami ${money(FUND, 'c')} (reja, tasdiqlanmagan)`;
+        document.getElementById('fundBars').innerHTML = src.map((s, i) => bar(s[0], s[2], `${money(s[1], 'c')} · ${s[2]}%`, ['#7A1A34', '#A8791A', '#C2475F'][i])).join('');
+        const all = seriesFor('five'), mc = Math.min(...all.map(r => r.cash));
+        document.getElementById('fundNote').innerHTML = `<strong>Zaxira kam:</strong> 3-yil oxirida kassada atigi ${money(mc, 'f')} qoladi. Savdo rejadan past bo‘lsa, qo‘shimcha mablag‘ kerak bo‘ladi (Stsenariylar jadvaliga qarang).`;
+    }
+
+    /* --- Chart.js sozlamalari --- */
+    const INK = '#3B2730', GRID = 'rgba(88,17,36,.08)';
+    const tick = { color: '#64748b', font: { size: 11, family: '"Plus Jakarta Sans", sans-serif' } };
+    const yFmt = v => money(v, 'c');
+    const endLabels = {
+        id: 'endLabels',
+        afterDatasetsDraw(chart) {
+            const ctx = chart.ctx;
+            chart.data.datasets.forEach((ds, i) => {
+                if (!ds.endLabel) return;
+                const pt = chart.getDatasetMeta(i).data.slice(-1)[0]; if (!pt) return;
+                ctx.save(); ctx.font = '700 11px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = INK; ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ds.endLabel, pt.x + 9, pt.y); ctx.restore();
+            });
+        }
+    };
+    const minMark = {
+        id: 'minMark',
+        afterDatasetsDraw(chart) {
+            const ds = chart.data.datasets[0], vals = ds.data; const mn = Math.min(...vals), i = vals.indexOf(mn);
+            const pt = chart.getDatasetMeta(0).data[i]; if (!pt) return;
+            const ctx = chart.ctx; ctx.save();
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); ctx.fillStyle = '#C2475F'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+            ctx.font = '700 11px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = INK;
+            const txt = 'Eng past: ' + money(mn / (CUR === 'UZS' ? RATES.USD : 1), 'c'), ca = chart.chartArea;
+            const low = pt.y > ca.bottom - 40;               // pastki qirraga yaqin bo‘lsa — nuqta ustiga yozamiz
+            ctx.textAlign = 'right'; ctx.textBaseline = low ? 'bottom' : 'top';
+            ctx.fillText(txt, pt.x + 6, low ? pt.y - 12 : pt.y + 12); ctx.restore();
+        }
+    };
+    const tooltipBase = {
+        backgroundColor: '#3B0A16', titleColor: '#E5C158', bodyColor: '#fff', padding: 10, cornerRadius: 10, displayColors: true, boxPadding: 4,
+        titleFont: { family: '"Plus Jakarta Sans", sans-serif', weight: '700' }, bodyFont: { family: '"Plus Jakarta Sans", sans-serif' }
+    };
+    const ttTitle = items => { const l = items[0].label; return Array.isArray(items[0].chart.data.labels[items[0].dataIndex]) ? items[0].chart.data.labels[items[0].dataIndex].join(' · ') : l; };
+    const baseOpts = () => ({ responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } } });
+
+    function upsert(id, cfg) {
+        if (charts[id]) { charts[id].destroy(); }
+        charts[id] = new Chart(document.getElementById(id), cfg);
+    }
+    function buildCharts(rows) {
+        const K = CUR === 'UZS' ? RATES.USD : 1, labels = rows.map(r => r.lbl);
+        const yFmt = v => money(v / K, 'c');
+        
+
+        upsert('chRevCost', {
+            type: 'line', plugins: [endLabels],
+            data: { labels, datasets: [
+                { label: 'Daromad', data: rows.map(r => r.rev * K), borderColor: '#7A1A34', backgroundColor: '#7A1A34', borderWidth: 2.5, tension: .3, pointRadius: 3.5, pointBorderColor: '#fff', pointBorderWidth: 1.5, pointHoverRadius: 6, endLabel: 'Daromad' },
+                { label: 'Xarajat', data: rows.map(r => r.cost * K), borderColor: '#A8791A', backgroundColor: '#A8791A', borderWidth: 2.5, tension: .3, pointRadius: 3.5, pointBorderColor: '#fff', pointBorderWidth: 1.5, pointHoverRadius: 6, endLabel: 'Xarajat' }
+            ] },
+            options: { ...baseOpts(), layout: { padding: { top: 14, right: 62 } },
+                plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { title: ttTitle, label: c => ` ${c.dataset.label}: ${money(c.parsed.y / K, 'f')}` } } },
+                scales: { x: { grid: { display: false }, ticks: tick }, y: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { ...tick, callback: yFmt } } } }
+        });
+
+        upsert('chNet', {
+            type: 'bar',
+            data: { labels, datasets: [{ label: 'Sof natija', data: rows.map(r => r.net * K), backgroundColor: rows.map(r => r.net >= 0 ? '#2F7D5B' : '#C2475F'), borderRadius: 4, maxBarThickness: 44 }] },
+            options: { ...baseOpts(),
+                plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { title: ttTitle, label: c => ` ${c.parsed.y >= 0 ? '▲ Foyda' : '▼ Zarar'}: ${money(c.parsed.y / K, 'f')}` } } },
+                scales: { x: { grid: { display: false }, ticks: tick }, y: { grid: { color: c => c.tick.value === 0 ? '#7A1A34' : GRID, lineWidth: c => c.tick.value === 0 ? 1.5 : 1 }, border: { display: false }, ticks: { ...tick, callback: yFmt } } } }
+        });
+
+        const cashLabels = [VIEW === 'pilot' ? 'Boshl.' : 'Boshl.', ...labels];
+        upsert('chCash', {
+            type: 'line', plugins: [minMark],
+            data: { labels: cashLabels, datasets: [{ label: 'Kassa qoldig‘i', data: [FUND * K, ...rows.map(r => r.cash * K)], borderColor: '#7A1A34', backgroundColor: 'rgba(122,26,52,.10)', fill: true, borderWidth: 2.5, tension: .25, pointRadius: 3, pointBorderColor: '#fff', pointBorderWidth: 1.5, pointBackgroundColor: '#7A1A34', pointHoverRadius: 6 }] },
+            options: { ...baseOpts(), layout: { padding: { top: 18 } },
+                plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { title: ttTitle, label: c => ` Kassa: ${money(c.parsed.y / K, 'f')}` } } },
+                scales: { x: { grid: { display: false }, ticks: tick }, y: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { ...tick, callback: yFmt } } } }
+        });
+
+        upsert('chSources', {
+            type: 'bar',
+            data: { labels, datasets: [
+                { label: 'Komissiya', data: rows.map(r => r.comm * K), backgroundColor: '#7A1A34', borderColor: '#fff', borderWidth: { top: 2 }, maxBarThickness: 40 },
+                { label: 'Obuna', data: rows.map(r => r.sub * K), backgroundColor: '#C9A24B', borderColor: '#fff', borderWidth: { top: 2 }, borderRadius: { topLeft: 4, topRight: 4 }, maxBarThickness: 40 }
+            ] },
+            options: { ...baseOpts(),
+                plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { title: ttTitle, label: c => ` ${c.dataset.label}: ${money(c.parsed.y / K, 'f')}` } } },
+                scales: { x: { stacked: true, grid: { display: false }, ticks: { ...tick, maxRotation: 0 } }, y: { stacked: true, beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { ...tick, callback: yFmt } } } }
+        });
+    }
+
+    /* --- jadvallar --- */
+    const lblTxt = r => Array.isArray(r.lbl) ? r.lbl.join(' · ') : r.lbl;
+    function renderTables(rows) {
+        const five = VIEW === 'five';
+        document.getElementById('dtHead').innerHTML = `<tr><th class="p-3">${five ? 'Yil' : 'Oy'}</th><th class="p-3 text-right">Hunarmand</th><th class="p-3 text-right">Savdo hajmi</th><th class="p-3 text-right">Daromad</th><th class="p-3 text-right">Xarajat</th><th class="p-3 text-right">Sof natija</th>${five ? '<th class="p-3 text-right">ROI</th>' : ''}<th class="p-3 text-right">Kassa</th></tr>`;
+        const cell = v => `<td class="p-3 text-right">${v}</td>`;
+        const netCell = v => `<td class="p-3 text-right font-bold ${v >= 0 ? 'text-emerald-700' : 'text-terracotta'}">${v >= 0 ? '▲ +' : '▼ '}${money(v, 'f')}</td>`;
+        document.getElementById('dtBody').innerHTML = rows.map(r => `<tr><td class="p-3 font-semibold">${lblTxt(r)}</td>${cell(nf(r.art))}${cell(money(r.gmv, 'f'))}${cell(money(r.rev, 'f'))}${cell(money(r.cost, 'f'))}${netCell(r.net)}${five ? `<td class="p-3 text-right font-semibold ${r.roi >= 0 ? 'text-emerald-700' : 'text-terracotta'}">${r.roi >= 0 ? '+' : ''}${nf(r.roi * 100, 0)}%</td>` : ''}${cell(money(r.cash, 'f'))}</tr>`).join('')
+            + `<tr class="font-bold bg-cream-dark/50"><td class="p-3">Jami</td><td class="p-3 text-right">—</td>${cell(money(sum(rows, 'gmv'), 'f'))}${cell(money(sum(rows, 'rev'), 'f'))}${cell(money(sum(rows, 'cost'), 'f'))}${netCell(sum(rows, 'rev') - sum(rows, 'cost'))}${five ? `<td class="p-3 text-right">${nf((sum(rows, 'rev') - sum(rows, 'cost')) / sum(rows, 'cost') * 100, 0) > 0 ? '+' : ''}${nf((sum(rows, 'rev') - sum(rows, 'cost')) / sum(rows, 'cost') * 100, 0)}%</td>` : ''}<td class="p-3 text-right">—</td></tr>`;
+        document.getElementById('dtNote').textContent = 'ROI = (daromad − xarajat) / xarajat. Kassa = 25 000 $ boshlang‘ich mablag‘ + jamlanma natija.';
+        document.getElementById('scenarioBody').innerHTML = SCEN.map(s => `<tr><td class="p-3 font-bold text-slate-800">${s[0]}</td><td class="p-3 text-slate-600">${s[1]}</td><td class="p-3 text-right font-semibold">${money(s[2], 'f')}</td><td class="p-3 text-right font-bold ${s[3] >= 0 ? 'text-emerald-700' : 'text-terracotta'}">${s[3] >= 0 ? '▲ +' : '▼ '}${money(s[3], 'f')}</td><td class="p-3"><span class="px-2.5 py-1 rounded-full font-bold ${s[4] === 'good' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s[5]}</span></td></tr>`).join('');
+    }
+
+    /* --- To‘lov kalkulyatori, kurslar --- */
+    function calcPay() {
+        const amt = parseFloat(document.getElementById('calc-amount').value) || 0, cur = document.getElementById('calc-cur').value;
+        const total = amt * RATES[cur], fee = total * 0.08;
+        document.getElementById('calc-total').textContent = nf(total, 0) + ' so‘m';
+        document.getElementById('calc-fee').textContent = '− ' + nf(fee, 0) + ' so‘m';
+        document.getElementById('calc-net').textContent = nf(total - fee, 0) + ' so‘m';
+    }
+    function renderRates() {
+        document.getElementById('rate-date').textContent = RATE_DATE;
+        document.getElementById('rate-list').innerHTML = `1 USD = ${nf(RATES.USD, 2)} so‘m<br>1 EUR = ${nf(RATES.EUR, 2)} so‘m<br>1 RUB = ${nf(RATES.RUB, 2)} so‘m`;
+    }
+
+    /* --- Buyurtmalar jadvali --- */
+    let txFilter = 'Barchasi', txSortDir = 0;
+    function renderTxChips() {
+        const names = ['Barchasi', 'Yuborildi', 'Qadoqlanmoqda', 'Yetkazildi', 'To‘lov kutilmoqda'];
+        document.getElementById('tx-chips').innerHTML = names.map(n => `<button class="chip" aria-pressed="${n === txFilter}" onclick="txFilter='${n}';renderTxChips();renderTx()">${n}${n === 'Barchasi' ? '' : ' (' + TX.filter(t => t.st === n).length + ')'}</button>`).join('');
+    }
+    function sortTx() { txSortDir = txSortDir === 0 ? -1 : txSortDir === -1 ? 1 : 0; renderTx(); }
+    function renderTx() {
+        const q = document.getElementById('tx-search').value.trim().toLowerCase();
+        let rows = TX.map(t => { const p = PRODUCTS.find(x => x.id === t.pid); return { ...t, p, usd: p.usd }; })
+            .filter(t => (txFilter === 'Barchasi' || t.st === txFilter) && (!q || (t.who + ' ' + t.p.name + ' ' + t.cn).toLowerCase().includes(q)));
+        if (txSortDir) rows.sort((a, b) => (a.usd - b.usd) * -txSortDir);
+        document.getElementById('txBody').innerHTML = rows.map(t => `<tr>
+            <td class="p-3 font-bold text-ruby">${t.id}</td><td class="p-3 font-semibold">${t.who}</td><td class="p-3">${t.p.name}</td><td class="p-3">${t.cn}</td>
+            <td class="p-3 text-right font-bold text-slate-900">${money(t.usd, 'f')}</td><td class="p-3 text-right text-slate-600">${money(t.usd * 0.08, 'f')}</td><td class="p-3 text-right font-semibold text-emerald-700">${money(t.usd * 0.92, 'f')}</td>
+            <td class="p-3"><span class="px-2.5 py-1 rounded-full font-bold whitespace-nowrap ${ST_CLASS[t.st]}">${t.st}</span></td></tr>`).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-500">Hech narsa topilmadi</td></tr>';
+        const tot = rows.reduce((s, t) => s + t.usd, 0);
+        document.getElementById('txFoot').innerHTML = rows.length ? `<tr><td class="p-3" colspan="4">Jami: ${rows.length} ta buyurtma</td><td class="p-3 text-right">${money(tot, 'f')}</td><td class="p-3 text-right">${money(tot * 0.08, 'f')}</td><td class="p-3 text-right text-emerald-700">${money(tot * 0.92, 'f')}</td><td></td></tr>` : '';
+    }
+
+    /* --- Boshqaruv --- */
+    function setPressed(ids, on) { ids.forEach(id => document.getElementById(id).setAttribute('aria-pressed', id === on)); }
+    function setView(v) { VIEW = v; setPressed(['v-pilot', 'v-five'], 'v-' + v); renderDashboard(); }
+    function setCurrency(c) { CUR = c; setPressed(['c-USD', 'c-UZS'], 'c-' + c); renderDashboard(); renderTx(); updateStudio(); renderMarketplace(); }
+    function renderDashboard() {
+        const rows = seriesFor(VIEW);
+        document.getElementById('dash-period').textContent = VIEW === 'pilot'
+            ? 'Davr: 2027-yil (pilot yili), oylar bo‘yicha · 1 hudud, yil oxirida 150 faol hunarmand · Valyuta: ' + (CUR === 'USD' ? 'AQSH dollari' : `so‘m (1 $ = ${nf(RATES.USD, 2)} so‘m, MB, ${RATE_DATE})`)
+            : 'Davr: 2027–2031 (5 yillik prognoz) · 150 → 2 200 faol hunarmand · Valyuta: ' + (CUR === 'USD' ? 'AQSH dollari' : `so‘m (1 $ = ${nf(RATES.USD, 2)} so‘m, MB, ${RATE_DATE})`);
+        document.getElementById('t-revcost').textContent = VIEW === 'pilot' ? 'Daromad va xarajat, oylar bo‘yicha' : 'Daromad va xarajat, yillar bo‘yicha';
+        document.getElementById('s-revcost').textContent = VIEW === 'pilot' ? 'Hunarmonlar soni oshgani sari daromad o‘sadi, xarajat esa deyarli o‘zgarmaydi' : 'Daromad 4-yilda xarajatdan o‘tib ketadi';
+        document.getElementById('s-net').textContent = VIEW === 'pilot' ? 'Oylik daromad − xarajat' : 'Yillik daromad − xarajat';
+        document.getElementById('s-cash').textContent = `Boshlang‘ich mablag‘ ${money(FUND, 'c')} + jamlanma natija`;
+        document.getElementById('dash-assump').innerHTML = '<strong>Model farazlari:</strong> hunarmand oyiga 2 ta buyurtma oladi; o‘rtacha chek — 25 $ (ichki), 75 $ (eksport); komissiya 8% (savdoning 60% i platforma orqali o‘tadi); premium obuna — 75 000 so‘m/oy (hunarmandlarning 30% i); xarajatlarga 10% zaxira qo‘shilgan; muallif 1–2-yilda maosh olmaydi. Barcha raqamlar rejaviy va pilotda tekshiriladi.';
+        renderKpis(rows); renderBars(rows); buildCharts(rows); renderTables(rows);
+    }
+    function initDashboard() {
+        if (typeof Chart === 'undefined') { document.getElementById('dash-period').textContent = 'Grafiklar uchun internet aloqasi kerak (Chart.js yuklanmadi).'; }
+        if (!dashReady) { dashReady = true; renderRates(); calcPay(); renderTxChips(); renderTx(); }
+        if (typeof Chart !== 'undefined') renderDashboard();
+    }
+    </script>
+</body>
+</html>

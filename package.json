@@ -1,0 +1,13 @@
+{
+  "name": "hercraft-ai-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HerCraft AI — hunarmand ayollar uchun global raqamli platforma (demo sayt)",
+  "scripts": {
+    "css": "tailwindcss -c tailwind.config.js -i input.css -o assets/tailwind.css --minify",
+    "dev": "npx serve ."
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}
